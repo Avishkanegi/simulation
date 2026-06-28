@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Young's Double Slit Experiment Simulation</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Modern Reset and CSS Variables */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-muted: #9ca3af;
+            --laser-color: rgb(0, 255, 136);
+            --laser-glow: rgba(0, 255, 136, 0.4);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding: 2rem 1rem;
+        }
+
+        /* Ambient Background Blobs */
+        .background-decor {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.15;
+        }
+
+        .circle-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--laser-color);
+            top: -10%;
+            right: 10%;
+            transition: background 0.5s ease;
+        }
+
+        .circle-2 {
+            width: 500px;
+            height: 500px;
+            background: #3b82f6;
+            bottom: -10%;
+            left: -5%;
+        }
+
+        /* Container & Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 850px) {
+            .grid-layout {
+                grid-template-columns: 400px 1fr;
+            }
+            .info-section.grid-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Glassmorphism Styling */
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Controls Components */
+        .control-panel h2, .info-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border-left: 3px solid var(--laser-color);
+            padding-left: 0.75rem;
+            transition: border-color 0.5s ease;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .slider-header label {
+            color: var(--text-muted);
+        }
+
+        .value-display {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 10px var(--laser-glow);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--laser-color);
+        }
+
+        /* Action Buttons */
+        .button-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--laser-color);
+            color: #000;
+            box-shadow: 0 4px 15px var(--laser-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--laser-glow);
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Display & Canvas Layout */
+        .display-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .panel-tag {
+            position: absolute;
+            top: 1rem;
+            left: 1.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        canvas {
+            width: 100%;
+            height: 240px;
+            background: #04060a;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Stats Area */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .stat-card {
+            display: flex;
+            flex-direction: column;
+            padding: 1.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Informative Text Sections */
+        .info-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .info-card p strong {
+            color: #fff;
+        }
+
+        .guide-list {
+            padding-left: 1.25rem;
+            color: var(--text-muted);
+        }
+
+        .guide-list li {
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .formula {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1>Double Slit Wave Interference</h1>
+            <p class="subtitle">Quantum & Wave Optics Simulation</p>
+        </header>
+
+        <div class="grid-layout">
+            <section class="control-panel glass">
+                <h2>Simulation Controls</h2>
+                
+                <div class="control-group">
+                    <div class="slider-header">
+                        <label for="wavelength">Wavelength (<span id="wave-color-text">Laser</span>)</label>
+                        <span class="value-display"><span id="val-wavelength">550</span> nm</span>
+                    </div>
+                    <input type="range" id="wavelength" min="380" max="750" value="550" step="1">
+                </div>
+
+                <div class="control-group">
+                    <div class="slider-header">
+                        <label for="slit-separation">Slit Separation (d)</label>
+                        <span class="value-display"><span id="val-separation">0.25</span> mm</span>
+                    </div>
+                    <input type="range" id="slit-separation" min="0.10" max="0.80" value="0.25" step="0.01">
+                </div>
+
+                <div class="control-group">
+                    <div class="slider-header">
+                        <label for="screen-distance">Screen Distance (L)</label>
+                        <span class="value-display"><span id="val-distance">2.00</span> m</span>
+                    </div>
+                    <input type="range" id="screen-distance" min="1.00" max="5.00" value="2.00" step="0.05">
+                </div>
+
+                <div class="control-group">
+                    <div class="slider-header">
+                        <label for="intensity">Light Intensity</label>
+                        <span class="value-display"><span id="val-intensity">80</span>%</span>
+                    </div>
+                    <input type="range" id="intensity" min="10" max="100" value="80" step="5">
+                </div>
+
+                <div class="button-actions">
+                    <button id="btn-start-pause" class="btn btn-primary">Pause</button>
+                    <button id="btn-reset" class="btn btn-secondary">Reset</button>
+                </div>
+            </section>
+
+            <section class="display-panel">
+                <div class="canvas-container glass">
+                    <div class="panel-tag">Interference Pattern Screen</div>
+                    <canvas id="interference-canvas"></canvas>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <span class="stat-label">Frequency</span>
+                        <span class="stat-value" id="stat-frequency">545.1 THz</span>
+                    </div>
+                    <div class="stat-card glass">
+                        <span class="stat-label">Fringe Spacing (β)</span>
+                        <span class="stat-value" id="stat-fringe-spacing">4.40 mm</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="info-section grid-layout">
+            <div class="glass info-card">
+                <h3>How to Use</h3>
+                <ol class="guide-list">
+                    <li>Adjust the <strong>Wavelength</strong> slider to change the color of the source laser from deep violet to crimson.</li>
+                    <li>Vary the <strong>Slit Separation</strong> (d) and <strong>Screen Distance</strong> (L) to witness real-time scaling of the interference fringes.</li>
+                    <li>Toggle the <strong>Pause/Start</strong> button to stop or resume the subtle wave phase oscillations.</li>
+                    <li>Hit <strong>Reset</strong> to restore default laboratory configurations instantly.</li>
+                </ol>
+            </div>
+
+            <div class="glass info-card">
+                <h3>The Physics Theory</h3>
+                <p>
+                    When coherent light passes through two closely spaced parallel slits, it behaves as two synchronized wave sources. As these light waves travel to the screen, they overlap and interfere with one another.
+                </p>
+                <p>
+                    <strong>Constructive Interference</strong> occurs where the path difference is an integer multiple of the wavelength (nλ), generating bright bands. 
+                    <strong>Destructive Interference</strong> occurs where waves arrive out of phase ((n + ½)λ), leaving dark gaps. The fringe width spacing is governed by:
+                </p>
+                <div class="formula">
+                    β = (λ * L) / d
+                </div>
+            </div>
+        </footer>
+    </main>
+    
+    <script>
+        // Global State Object
+        const state = {
+            wavelength: 550,      // nm
+            separation: 0.25,     // mm
+            distance: 2.00,       // m
+            intensity: 0.80,      // 0.0 - 1.0
+            isAnimating: true,
+            phaseOffset: 0        // Driving value for smooth wave effect
+        };
+
+        // DOM Selections
+        const canvas = document.getElementById('interference-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const sliderWavelength = document.getElementById('wavelength');
+        const sliderSeparation = document.getElementById('slit-separation');
+        const sliderDistance = document.getElementById('screen-distance');
+        const sliderIntensity = document.getElementById('intensity');
+
+        const valWavelength = document.getElementById('val-wavelength');
+        const valSeparation = document.getElementById('val-separation');
+        const valDistance = document.getElementById('val-distance');
+        const valIntensity = document.getElementById('val-intensity');
+        const waveColorText = document.getElementById('wave-color-text');
+
+        const statFrequency = document.getElementById('stat-frequency');
+        const statFringeSpacing = document.getElementById('stat-fringe-spacing');
+
+        const btnStartPause = document.getElementById('btn-start-pause');
+        const btnReset = document.getElementById('btn-reset');
+        const rootElement = document.documentElement;
+        const colorBlob = document.querySelector('.circle-1');
+
+        // Setup Canvas Sizing
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+
+        // Convert nanometer values into matching visible human color space RGB arrays
+        function wavelengthToRGB(wavelength) {
+            let r, g, b, factor;
+            
+            if ((wavelength >= 380) && (wavelength < 440)) {
+                r = -(wavelength - 440) / (440 - 380); g = 0.0; b = 1.0;
+            } else if ((wavelength >= 440) && (wavelength < 490)) {
+                r = 0.0; g = (wavelength - 440) / (490 - 440); b = 1.0;
+            } else if ((wavelength >= 490) && (wavelength < 510)) {
+                r = 0.0; g = 1.0; b = -(wavelength - 510) / (510 - 490);
+            } else if ((wavelength >= 510) && (wavelength < 580)) {
+                r = (wavelength - 510) / (580 - 510); g = 1.0; b = 0.0;
+            } else if ((wavelength >= 580) && (wavelength < 645)) {
+                r = 1.0; g = -(wavelength - 645) / (645 - 580); b = 0.0;
+            } else if ((wavelength >= 645) && (wavelength <= 750)) {
+                r = 1.0; g = 0.0; b = 0.0;
+            } else {
+                r = 0.0; g = 0.0; b = 0.0;
+            }
+
+            // Edge intensity falloff profiles (visibility limits)
+            if ((wavelength >= 380) && (wavelength < 420)) {
+                factor = 0.3 + 0.7 * (wavelength - 380) / (420 - 380);
+            } else if ((wavelength >= 420) && (wavelength < 701)) {
+                factor = 1.0;
+            } else if ((wavelength >= 701) && (wavelength <= 750)) {
+                factor = 0.3 + 0.7 * (750 - wavelength) / (750 - 701);
+            } else {
+                factor = 0.0;
+            }
+
+            return [
+                Math.round(r * factor * 255),
+                Math.round(g * factor * 255),
+                Math.round(b * factor * 255)
+            ];
+        }
+
+        // UI Variable Engine Synchronization
+        function updateThemeColors(rgb) {
+            const cssString = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+            const glowString = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.35)`;
+            
+            rootElement.style.setProperty('--laser-color', cssString);
+            rootElement.style.setProperty('--laser-glow', glowString);
+            if(colorBlob) colorBlob.style.background = cssString;
+        }
+
+        // Calculate Physical Formulations 
+        function recalculatePhysics() {
+            const lambda = state.wavelength * 1e-9; // meters
+            const d = state.separation * 1e-3;      // meters
+            const L = state.distance;               // meters
+            const speedOfLight = 3e8;
+
+            // Frequency = c / lambda
+            const frequencyTHz = (speedOfLight / lambda) / 1e12;
+            // Fringe space β = (λ * L) / d
+            const fringeSpacingMM = ((lambda * L) / d) * 1e3;
+
+            // Update Text Fields
+            statFrequency.textContent = `${frequencyTHz.toFixed(1)} THz`;
+            statFringeSpacing.textContent = `${fringeSpacingMM.toFixed(2)} mm`;
+            
+            // Aesthetic structural color naming indicators
+            if(state.wavelength < 420) waveColorText.textContent = "UV / Violet";
+            else if(state.wavelength < 490) waveColorText.textContent = "Blue Laser";
+            else if(state.wavelength < 560) waveColorText.textContent = "Green Laser";
+            else if(state.wavelength < 590) waveColorText.textContent = "Yellow Laser";
+            else if(state.wavelength < 625) waveColorText.textContent = "Orange Laser";
+            else waveColorText.textContent = "Red Laser";
+        }
+
+        // Canvas Core Rendering Loop
+        function renderPattern() {
+            const width = canvas.width / window.devicePixelRatio;
+            const height = canvas.height / window.devicePixelRatio;
+            
+            ctx.clearRect(0, 0, width, height);
+
+            const rgb = wavelengthToRGB(state.wavelength);
+            
+            // Physics properties mappings for local spatial visualization scaling
+            const lambdaPixel = state.wavelength / 3; 
+            const dPixel = state.separation * 80;
+            const screenDistScale = state.distance / 2;
+
+            const midY = height / 2;
+            const slit1Y = midY - dPixel;
+            const slit2Y = midY + dPixel;
+
+            // Generate real-time slice rendering column loops
+            for (let x = 0; x < width; x++) {
+                // Spatial distance mappings from secondary virtual wavefront emitters
+                const path1 = Math.sqrt(x * x * screenDistScale + (midY - slit1Y) * (midY - slit1Y));
+                const path2 = Math.sqrt(x * x * screenDistScale + (midY - slit2Y) * (midY - slit2Y));
+                
+                // Calculate dynamic wave phase interaction profiles
+                const phase1 = (2 * Math.PI * path1) / lambdaPixel - state.phaseOffset;
+                const phase2 = (2 * Math.PI * path2) / lambdaPixel - state.phaseOffset;
+
+                // Overlay waves: Amplitude proportional to average cosine phase summation
+                const amplitude = (Math.cos(phase1) + Math.cos(phase2)) / 2;
+                
+                // Convert local energy amplitude properties to direct square intensity properties
+                let relativeIntensity = amplitude * amplitude * state.intensity;
+
+                // Apply a subtle linear illumination falloff over distance across the screen
+                const distanceFalloff = Math.max(0.2, 1 - (x / (width * 1.5)));
+                relativeIntensity *= distanceFalloff;
+
+                // Render individual slice columns
+                ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${relativeIntensity})`;
+                ctx.fillRect(x, 0, 1, height);
+            }
+
+            // Dynamic state stepping loop
+            if (state.isAnimating) {
+                state.phaseOffset += 0.15;
+            }
+
+            requestAnimationFrame(renderPattern);
+        }
+
+        // Listeners Setup
+        function initEventListeners() {
+            sliderWavelength.addEventListener('input', (e) => {
+                state.wavelength = parseInt(e.target.value);
+                valWavelength.textContent = state.wavelength;
+                updateThemeColors(wavelengthToRGB(state.wavelength));
+                recalculatePhysics();
+            });
+
+            sliderSeparation.addEventListener('input', (e) => {
+                state.separation = parseFloat(e.target.value);
+                valSeparation.textContent = state.separation.toFixed(2);
+                recalculatePhysics();
+            });
+
+            sliderDistance.addEventListener('input', (e) => {
+                state.distance = parseFloat(e.target.value);
+                valDistance.textContent = state.distance.toFixed(2);
+                recalculatePhysics();
+            });
+
+            sliderIntensity.addEventListener('input', (e) => {
+                state.intensity = parseInt(e.target.value) / 100;
+                valIntensity.textContent = e.target.value;
+            });
+
+            btnStartPause.addEventListener('click', () => {
+                state.isAnimating = !state.isAnimating;
+                btnStartPause.textContent = state.isAnimating ? "Pause" : "Start";
+                btnStartPause.className = state.isAnimating ? "btn btn-primary" : "btn btn-secondary";
+            });
+
+            btnReset.addEventListener('click', () => {
+                sliderWavelength.value = 550;
+                sliderSeparation.value = 0.25;
+                sliderDistance.value = 2.00;
+                sliderIntensity.value = 80;
+
+                state.wavelength = 550;
+                state.separation = 0.25;
+                state.distance = 2.00;
+                state.intensity = 0.80;
+
+                valWavelength.textContent = "550";
+                valSeparation.textContent = "0.25";
+                valDistance.textContent = "2.00";
+                valIntensity.textContent = "80";
+
+                state.isAnimating = true;
+                btnStartPause.textContent = "Pause";
+                btnStartPause.className = "btn btn-primary";
+
+                updateThemeColors(wavelengthToRGB(state.wavelength));
+                recalculatePhysics();
+            });
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+            });
+        }
+
+        // Initial Kickstart
+        function init() {
+            resizeCanvas();
+            initEventListeners();
+            updateThemeColors(wavelengthToRGB(state.wavelength));
+            recalculatePhysics();
+            
+            // Fire rendering loops
+            requestAnimationFrame(renderPattern);
+        }
+
+        // Fire execution when loading steps conclude safely
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
